@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>观音灵签</title>
+<meta name="record-url" content="https://script.google.com/macros/s/AKfycbxjh2T2pyP31XCCQtTw6l3-eJJ4wXsTtpLdHfBOn1rqXLdPZPq9Go9CT3WbCv-ZQJ1Amg/exec">
 <meta name="claude:search" content="A cute 3D Chinese fortune-stick (kau cim) drawing page. Press and shake a red felt fortune tube with your finger or mouse; the sticks rattle with physics until one falls out, then its number and fortune grade show and a scroll unrolls with the four-line fortune poem. Festive red and gold papercraft look.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
@@ -54,8 +55,8 @@ h1{font:400 clamp(30px,8vw,44px)/1.05 "ZCOOL KuaiLe",sans-serif;margin:0;text-sh
 #poem{display:flex;flex-direction:row-reverse;justify-content:center;align-items:center;gap:2.2cqw;flex:1;min-height:0;margin:2cqw 0}
 #poem span{writing-mode:vertical-rl;font:700 7cqw/1.2 "Noto Serif SC";letter-spacing:1cqw}
 #meaning{font-size:4.6cqw;line-height:1.5;border-top:1px solid var(--gold);padding-top:2cqw}
-#scroll .actions{margin:0;flex:none;gap:10px;flex-wrap:nowrap}
-#scroll .btn{min-height:clamp(38px,6dvh,48px);padding:0 clamp(14px,5vw,28px);font-size:clamp(15px,2.4dvh,19px);white-space:nowrap}
+#scroll .actions{margin:0;flex:none;gap:8px;flex-wrap:wrap}
+#scroll .btn{min-height:clamp(38px,6dvh,48px);padding:0 clamp(10px,3.4vw,24px);font-size:clamp(15px,2.4dvh,19px);white-space:nowrap}
 #scroll .disclaimer{flex:none;margin:0;font-size:clamp(10px,1.5dvh,12px);line-height:1.4}
 #scroll .credit{flex:none;margin:0;font-size:clamp(9px,1.4dvh,11px);line-height:1.3}
 #reading{inset:0;display:none;place-items:center;background:#3c0000;padding:16px 16px 40px;z-index:8}
@@ -65,7 +66,8 @@ body.reading-open #scroll{visibility:hidden}
 .paper-note .h{font:700 16px "Noto Serif SC";color:var(--red);letter-spacing:3px;text-align:center;margin-bottom:10px}
 .paper-note p{margin:0 0 12px;font-size:15px;line-height:1.7}
 .paper-note b{display:block;color:var(--red);font-size:14px;margin-bottom:2px}
-.paper-note .btn{display:block;margin:6px auto 0}
+.paper-note .actions{margin-top:6px}
+.paper-note .btn.ghost{background:transparent;color:var(--deep)}
 .disclaimer{font-size:12px;line-height:1.6;text-align:center;margin:10px 0 0;opacity:.75}.paper-note .disclaimer{color:#4a120c;margin:26px 0 8px;font-size:10px;line-height:1.5;opacity:.5}
 .credit{font-size:13px;text-align:center;margin:12px 0 0;opacity:.8}.credit a{color:var(--ivory)}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
@@ -74,6 +76,16 @@ body.reading-open #scroll{visibility:hidden}
 #sound:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #back{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:5;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:22px;border:2px solid var(--gold);background:rgb(120 10 14/.6);color:var(--ivory);font:400 15px "ZCOOL KuaiLe";text-decoration:none}
 #back:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#save-view{inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,calc(env(safe-area-inset-bottom) + 14px));background:rgb(40 0 0/.94)}
+#save-view[hidden],#save-view [hidden]{display:none}
+#save-img{max-width:92vw;max-height:calc(100dvh - 210px);border-radius:10px;box-shadow:0 18px 50px rgb(0 0 0/.55);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#save-view[data-ready=false] #save-img{display:none}
+#save-making{margin:0;font:400 20px "ZCOOL KuaiLe"}
+#save-making:empty{display:none}
+.save-hint{margin:0;font:400 17px/1.4 "ZCOOL KuaiLe";text-shadow:0 2px 6px rgb(70 0 0/.7)}
+.save-hint:empty,#save-view[data-ready=false] .save-hint{display:none}
+#save-view .actions{margin-top:4px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
 #error{top:40%;font:400 20px "ZCOOL KuaiLe"}
 #loading{top:45%;font:400 22px "ZCOOL KuaiLe";text-shadow:0 2px 6px rgb(70 0 0/.7)}
 body:not([data-state=ready]) #controls,body:not([data-state=ready]):not([data-state=welcome]) #intro,body:not([data-state=welcome]) #welcome{display:none}
@@ -146,16 +158,17 @@ body[data-state=ready] .topics button[aria-pressed=true]{min-height:0;padding:2p
       <div id="poem"></div>
       <div id="meaning"></div>
     </div></div>
-    <div class="actions"><button class="btn" type="button" id="ask">白话文讲解</button><button class="btn ghost" type="button" id="again">再求一支</button></div>
+    <div class="actions"><button class="btn" type="button" id="ask">白话文讲解</button><button class="btn" type="button" id="save"></button><button class="btn ghost" type="button" id="again">再求一支</button></div>
     <p class="disclaimer">签文与白话文讲解仅供文化娱乐与心灵参考，不构成医疗、法律、投资或其他专业建议，请理性看待，重要决定请自行判断。</p>
     <p class="credit">音效录音：<a href="https://freesound.org/people/AtoMediaDesign/sounds/648998/">AtoMediaDesign</a>（CC BY 4.0）、<a href="https://freesound.org/people/michorvath/sounds/386888/">michorvath</a>（CC0），来自 Freesound，经剪辑处理</p>
   </div>
 </div>
-<div class="ui" id="reading"><div class="paper-note"><div class="h">白话文讲解</div><div id="reading-body"></div><p class="disclaimer">以上讲解仅供参考，不构成任何专业建议，请理性看待。</p><button class="btn" type="button" id="reading-close">关闭</button></div></div>
+<div class="ui" id="reading"><div class="paper-note"><div class="h">白话文讲解</div><div id="reading-body"></div><p class="disclaimer">以上讲解仅供参考，不构成任何专业建议，请理性看待。</p><div class="actions"><button class="btn" type="button" id="reading-save"></button><button class="btn ghost" type="button" id="reading-close">关闭</button></div></div></div>
+<div class="ui" id="save-view" role="dialog" aria-modal="true" hidden><img id="save-img"><p id="save-making"></p><p class="save-hint" id="save-hint"></p><p class="save-hint" id="save-inapp"></p><div class="actions"><button class="btn" type="button" id="save-share" hidden></button><a class="btn" id="save-download" hidden></a><button class="btn ghost" type="button" id="save-close"></button></div></div>
 <div class="ui" id="error"></div>
 
 <p id="copyright">COPYRIGHT BY LOVE &amp; LIGHT TEAM</p>
 <button class="ui-sound" id="sound" type="button" aria-pressed="true">声音：开</button>
-<script type="module" src="app.js?v=edae568e4f"></script>
+<script type="module" src="app.js?v=71533f0602"></script>
 </body>
 </html>
