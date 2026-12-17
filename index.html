@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>观音灵签</title>
+<meta name="claude:search" content="A cute 3D Chinese fortune-stick (kau cim) drawing page. Press and shake a red felt fortune tube with your finger or mouse; the sticks rattle with physics until one falls out, then its number and fortune grade show and a scroll unrolls with the four-line fortune poem. Festive red and gold papercraft look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c8161d;--deep:#7a120c;--gold:#e0ad48;--ivory:#fbf1dc;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+button{touch-action:manipulation}
+body{background:#b5121a;color:var(--ivory);font:16px/1.5 "Noto Serif SC",serif;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;touch-action:none;cursor:grab;background:#b5121a url(images/background.jpg) center bottom/cover no-repeat}
+#stage:active{cursor:grabbing}
+.ui{position:fixed;left:0;right:0;pointer-events:none;text-align:center;padding-inline:16px}
+.ui *{pointer-events:auto}
+#intro{top:0;padding-top:max(28px,env(safe-area-inset-top))}
+h1{font:400 clamp(30px,8vw,44px)/1.05 "ZCOOL KuaiLe",sans-serif;margin:0;text-shadow:0 3px 10px rgb(70 0 0/.6)}
+.sub{display:inline-block;margin:10px 0 12px;padding:6px 16px;border-radius:18px;background:rgb(70 0 0/.55);border:1px solid var(--gold);font:400 18px/1.3 "ZCOOL KuaiLe",sans-serif;text-shadow:0 2px 6px rgb(70 0 0/.6)}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:10px;justify-content:center}
+.topics button{min-height:54px;border-radius:27px;border:2px solid var(--gold);background:rgb(120 10 14/.7);color:var(--ivory);font:400 22px "ZCOOL KuaiLe";cursor:pointer}
+.chooser-open .topics button{animation:nudge 1.6s ease-in-out infinite}
+.chooser-open .topics button:nth-child(2){animation-delay:.15s}
+.chooser-open .topics button:nth-child(3){animation-delay:.3s}
+.chooser-open .topics button:nth-child(4){animation-delay:.45s}
+@keyframes nudge{50%{transform:scale(1.06);box-shadow:0 0 18px #ffd77a}}
+@media (prefers-reduced-motion:reduce){.chooser-open .topics button{animation:none}}
+.topics button[aria-pressed=true]{background:var(--gold);color:var(--deep);animation:none;box-shadow:0 0 18px #ffd77a}
+#controls{bottom:0;padding-bottom:max(44px,calc(env(safe-area-inset-bottom) + 28px))}
+.hint{font:400 18px "ZCOOL KuaiLe";margin-bottom:10px;text-shadow:0 2px 6px rgb(70 0 0/.7)}
+#meter{--level:0;width:min(260px,70vw);height:10px;margin:0 auto 12px;border-radius:5px;background:rgb(80 0 0/.45);overflow:hidden;pointer-events:none}
+#meter::after{content:"";display:block;height:100%;width:calc(var(--level)*100%);background:linear-gradient(90deg,#f7d98a,var(--gold),#ff7a3a);transition:width .08s}
+.btn{min-height:48px;padding:0 28px;border:0;border-radius:24px;background:linear-gradient(#f7d98a,var(--gold));color:var(--deep);font:400 19px "ZCOOL KuaiLe";box-shadow:0 4px 0 #9c6a1c;cursor:pointer}
+.btn.ghost{background:rgb(120 10 14/.6);color:var(--ivory);box-shadow:none;border:2px solid var(--gold)}
+.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.topics.attention button{animation:attention .5s ease-in-out 2;border-color:#fff;box-shadow:0 0 22px #ffd77a}
+#topic-prompt.attention{color:#fff;background:var(--red);border-color:#fff}
+@keyframes attention{25%{transform:translateX(-5px) scale(1.08)}75%{transform:translateX(5px) scale(1.08)}}
+.btn:focus-visible,.topics button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#result{bottom:0;padding-bottom:max(48px,calc(env(safe-area-inset-bottom) + 32px))}
+#grade{display:inline-block;font:400 30px "ZCOOL KuaiLe";color:var(--deep);background:var(--gold);padding:4px 26px;border-radius:24px;box-shadow:0 0 0 5px rgb(255 240 200/.35),0 0 36px #ffd77a}
+#result-number{font:400 24px "ZCOOL KuaiLe";margin:10px 0 14px;text-shadow:0 2px 6px rgb(70 0 0/.7)}
+#scroll{top:0;bottom:auto;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top)) 12px max(50px,calc(env(safe-area-inset-bottom) + 48px));background:rgb(60 0 0/.55);overflow:hidden}
+#scroll>div{height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.2dvh,10px)}
+.paper-box{flex:1 1 0;min-height:0;width:100%;display:flex;justify-content:center}
+.paper{position:relative;container-type:inline-size;height:100%;max-width:100%;aspect-ratio:2/3;background:url(images/scroll.jpg) center/100% 100% no-repeat;border-radius:10px;box-shadow:0 20px 60px rgb(0 0 0/.5);color:#4a120c;display:flex;flex-direction:column;align-items:center;padding:31% 18% 33%;text-align:center}
+.paper .h{font:700 4.6cqw "Noto Serif SC";color:var(--red);letter-spacing:.8cqw}
+#scroll-number{font:400 9.5cqw/1.2 "ZCOOL KuaiLe";color:var(--deep);margin:.6cqw 0}
+#scroll-grade{font:400 5cqw "ZCOOL KuaiLe";background:var(--red);color:var(--ivory);padding:.3cqw 3.4cqw;border-radius:3cqw}
+#scroll-topic{font-size:4.4cqw;margin-top:1.8cqw;min-height:1em}
+#poem{display:flex;flex-direction:row-reverse;justify-content:center;align-items:center;gap:2.2cqw;flex:1;min-height:0;margin:2cqw 0}
+#poem span{writing-mode:vertical-rl;font:700 7cqw/1.2 "Noto Serif SC";letter-spacing:1cqw}
+#meaning{font-size:4.6cqw;line-height:1.5;border-top:1px solid var(--gold);padding-top:2cqw}
+#scroll .actions{margin:0;flex:none;gap:10px;flex-wrap:nowrap}
+#scroll .btn{min-height:clamp(38px,6dvh,48px);padding:0 clamp(14px,5vw,28px);font-size:clamp(15px,2.4dvh,19px);white-space:nowrap}
+#scroll .disclaimer{flex:none;margin:0;font-size:clamp(10px,1.5dvh,12px);line-height:1.4}
+#scroll .credit{flex:none;margin:0;font-size:clamp(9px,1.4dvh,11px);line-height:1.3}
+#reading{inset:0;display:none;place-items:center;background:#3c0000;padding:16px 16px 40px;z-index:8}
+body.reading-open #reading{display:grid}
+body.reading-open #scroll{visibility:hidden}
+.paper-note{width:min(420px,92vw);max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow:auto;background:var(--ivory);color:#4a120c;border-radius:12px;padding:20px 22px;text-align:left;box-shadow:0 20px 60px rgb(0 0 0/.5);-webkit-user-select:text;user-select:text}
+.paper-note .h{font:700 16px "Noto Serif SC";color:var(--red);letter-spacing:3px;text-align:center;margin-bottom:10px}
+.paper-note p{margin:0 0 12px;font-size:15px;line-height:1.7}
+.paper-note b{display:block;color:var(--red);font-size:14px;margin-bottom:2px}
+.paper-note .btn{display:block;margin:6px auto 0}
+.disclaimer{font-size:12px;line-height:1.6;text-align:center;margin:10px 0 0;opacity:.75}.paper-note .disclaimer{color:#4a120c;margin:26px 0 8px;font-size:10px;line-height:1.5;opacity:.5}
+.credit{font-size:13px;text-align:center;margin:12px 0 0;opacity:.8}.credit a{color:var(--ivory)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#copyright{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);z-index:6;margin:0;text-align:center;pointer-events:none;font:400 12px/1.2 "Noto Serif SC",serif;letter-spacing:.04em;color:var(--ivory);opacity:.85;text-shadow:0 1px 4px rgb(70 0 0/.8)}
+#sound{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:5;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--gold);background:rgb(120 10 14/.6);color:var(--ivory);font:400 15px "ZCOOL KuaiLe";cursor:pointer}
+#sound:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#back{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:5;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:22px;border:2px solid var(--gold);background:rgb(120 10 14/.6);color:var(--ivory);font:400 15px "ZCOOL KuaiLe";text-decoration:none}
+#back:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#error{top:40%;font:400 20px "ZCOOL KuaiLe"}
+#loading{top:45%;font:400 22px "ZCOOL KuaiLe";text-shadow:0 2px 6px rgb(70 0 0/.7)}
+body:not([data-state=ready]) #controls,body:not([data-state=ready]):not([data-state=welcome]) #intro,body:not([data-state=welcome]) #welcome{display:none}
+#welcome{bottom:0;padding-bottom:max(76px,calc(env(safe-area-inset-bottom) + 60px))}
+#welcome .btn{min-width:200px;font-size:22px}
+body:not([data-state=result]) #result{display:none}
+body:not([data-state=scroll]):not([data-state=result]) #scroll{display:none}
+body[data-state=result] #scroll{visibility:hidden;pointer-events:none}
+body:not([data-state=error]) #error{display:none}
+body[data-state] #loading{display:none}
+@media (max-height:660px){
+  #intro{padding-top:max(52px,calc(env(safe-area-inset-top) + 44px))}
+  h1{font-size:clamp(22px,6.6vw,30px)}
+  .sub{margin:6px 0 8px;padding:4px 12px;font-size:15px}
+  .topics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:420px;margin-inline:auto}
+  .topics button{min-height:44px;border-radius:22px;font-size:19px}
+  #controls{padding-bottom:max(34px,calc(env(safe-area-inset-bottom) + 22px))}
+  .hint{font-size:15px;margin-bottom:6px}
+  #meter{height:8px;margin-bottom:8px}
+  .btn{min-height:42px;padding:0 22px;font-size:17px}
+  #welcome{padding-bottom:max(48px,calc(env(safe-area-inset-bottom) + 34px))}
+  #welcome .btn{font-size:19px}
+  #result{padding-bottom:max(36px,calc(env(safe-area-inset-bottom) + 24px))}
+  #grade{font-size:24px;padding:2px 20px}
+  #result-number{font-size:20px;margin:6px 0 8px}
+  #copyright{bottom:max(8px,calc(env(safe-area-inset-bottom) + 6px))}
+  #scroll{padding-bottom:max(30px,calc(env(safe-area-inset-bottom) + 28px))}
+  #sound,#back{min-height:36px;padding:0 12px;font-size:13px}
+}
+@media (max-height:660px) and (max-width:340px){.sub{font-size:13px;padding:4px 8px}}
+body[data-state=ready] #intro,body[data-state=ready] #intro *{pointer-events:none}
+body[data-state=ready] #intro{padding-top:max(10px,env(safe-area-inset-top))}
+body[data-state=ready] #intro h1,body[data-state=ready] #intro .sub,body[data-state=ready] .topics button[aria-pressed=false]{display:none}
+body[data-state=ready] .topics{display:block}
+body[data-state=ready] .topics button[aria-pressed=true]{min-height:0;padding:2px 14px;border-width:1px;border-radius:14px;font-size:14px;opacity:.7;box-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+  body[data-state=scroll] .paper{animation:unroll .9s cubic-bezier(.2,.8,.2,1);will-change:transform}
+  @keyframes unroll{from{transform:scaleY(.08);opacity:.4}to{transform:none;opacity:1}}
+  body[data-state=result] #grade{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pop{from{transform:scale(.3);opacity:0}}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="签筒：按住并左右用力摇"></canvas>
+<div class="ui" id="loading">签筒准备中…</div>
+<div class="ui chooser-open" id="intro">
+  <h1>求一支观音灵签</h1>
+  <p class="sub" id="topic-prompt">请先选一件想问的事，再开始求签</p>
+  <div class="topics"><button type="button" aria-pressed="false">感情</button><button type="button" aria-pressed="false">事业</button><button type="button" aria-pressed="false">财运</button><button type="button" aria-pressed="false">人际</button></div>
+</div>
+<div class="ui" id="welcome"><button class="btn" id="begin" type="button" aria-disabled="true">请先选择问事</button></div>
+<div class="ui" id="controls">
+  <div class="hint">按住签筒，左右用力摇</div>
+  <div id="meter" aria-hidden="true"></div>
+  <button class="btn ghost" id="auto" type="button">帮我摇</button>
+</div>
+<div class="ui" id="result">
+  <div id="grade"></div>
+  <div id="result-number"></div>
+  <button class="btn" id="open" type="button">打开签文</button>
+</div>
+<div class="ui" id="scroll">
+  <div>
+    <div class="paper-box"><div class="paper">
+      <div class="h">观音灵签</div>
+      <div id="scroll-number"></div>
+      <div id="scroll-grade"></div>
+      <div id="scroll-topic"></div>
+      <div id="poem"></div>
+      <div id="meaning"></div>
+    </div></div>
+    <div class="actions"><button class="btn" type="button" id="ask">白话文讲解</button><button class="btn ghost" type="button" id="again">再求一支</button></div>
+    <p class="disclaimer">签文与白话文讲解仅供文化娱乐与心灵参考，不构成医疗、法律、投资或其他专业建议，请理性看待，重要决定请自行判断。</p>
+    <p class="credit">音效录音：<a href="https://freesound.org/people/AtoMediaDesign/sounds/648998/">AtoMediaDesign</a>（CC BY 4.0）、<a href="https://freesound.org/people/michorvath/sounds/386888/">michorvath</a>（CC0），来自 Freesound，经剪辑处理</p>
+  </div>
+</div>
+<div class="ui" id="reading"><div class="paper-note"><div class="h">白话文讲解</div><div id="reading-body"></div><p class="disclaimer">以上讲解仅供参考，不构成任何专业建议，请理性看待。</p><button class="btn" type="button" id="reading-close">关闭</button></div></div>
+<div class="ui" id="error"></div>
+
+<p id="copyright">COPYRIGHT BY LOVE &amp; LIGHT TEAM</p>
+<button class="ui-sound" id="sound" type="button" aria-pressed="true">声音：开</button>
+<script type="module" src="app.js?v=edae568e4f"></script>
+</body>
+</html>
