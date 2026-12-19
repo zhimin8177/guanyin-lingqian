@@ -101,7 +101,7 @@ body[data-state] #loading{display:none}
   h1{font-size:clamp(22px,6.6vw,30px)}
   .sub{margin:6px 0 8px;padding:4px 12px;font-size:15px}
   .topics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:420px;margin-inline:auto}
-  .topics button{min-height:44px;border-radius:22px;font-size:19px}
+  .topics button{min-height:44px;border-radius:22px;padding-inline:2px;font-size:clamp(13px,4.3vw,19px)}
   #controls{padding-bottom:max(34px,calc(env(safe-area-inset-bottom) + 22px))}
   .hint{font-size:15px;margin-bottom:6px}
   #meter{height:8px;margin-bottom:8px}
@@ -135,7 +135,7 @@ body[data-state=ready] .topics button[aria-pressed=true]{min-height:0;padding:2p
 <div class="ui chooser-open" id="intro">
   <h1>求一支观音灵签</h1>
   <p class="sub" id="topic-prompt">请先选一件想问的事，再开始求签</p>
-  <div class="topics"><button type="button" aria-pressed="false">感情</button><button type="button" aria-pressed="false">事业</button><button type="button" aria-pressed="false">财运</button><button type="button" aria-pressed="false">人际</button></div>
+  <div class="topics"><button type="button" aria-pressed="false">感情</button><button type="button" aria-pressed="false">事业</button><button type="button" aria-pressed="false">财运</button><button type="button" aria-pressed="false">整体运势</button></div>
 </div>
 <div class="ui" id="welcome"><button class="btn" id="begin" type="button" aria-disabled="true">请先选择问事</button></div>
 <div class="ui" id="controls">
@@ -164,11 +164,11 @@ body[data-state=ready] .topics button[aria-pressed=true]{min-height:0;padding:2p
   </div>
 </div>
 <div class="ui" id="reading"><div class="paper-note"><div class="h">白话文讲解</div><div id="reading-body"></div><p class="disclaimer">以上讲解仅供参考，不构成任何专业建议，请理性看待。</p><div class="actions"><button class="btn" type="button" id="reading-save"></button><button class="btn ghost" type="button" id="reading-close">关闭</button></div></div></div>
-<div class="ui" id="save-view" role="dialog" aria-modal="true" hidden><img id="save-img"><p id="save-making"></p><p class="save-hint" id="save-hint"></p><p class="save-hint" id="save-inapp"></p><div class="actions"><button class="btn" type="button" id="save-share" hidden></button><a class="btn" id="save-download" hidden></a><button class="btn ghost" type="button" id="save-close"></button></div></div>
+<div class="ui" id="save-view" role="dialog" aria-modal="true" hidden><img id="save-img"><p id="save-making"></p><p class="save-hint" id="save-hint"></p><p class="save-hint" id="save-inapp"></p><div class="actions"><button class="btn" type="button" id="save-share" hidden></button><a class="btn" id="save-download" hidden></a><button class="btn" type="button" id="save-invite" hidden></button><button class="btn ghost" type="button" id="save-close"></button></div></div>
 <div class="ui" id="error"></div>
 
 <p id="copyright">COPYRIGHT BY LOVE &amp; LIGHT TEAM</p>
 <button class="ui-sound" id="sound" type="button" aria-pressed="true">声音：开</button>
-<script type="module" src="app.js?v=f1282b4359"></script>
+<script type="module" src="app.js?v=2aa42007ae"></script>
 </body>
 </html>
